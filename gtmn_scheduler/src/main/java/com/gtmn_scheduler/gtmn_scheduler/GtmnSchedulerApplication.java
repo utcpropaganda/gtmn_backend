@@ -10,7 +10,7 @@ public class GtmnSchedulerApplication {
 
 	public static void main(String[] args) throws ParseException {
 		Calendar c = new Calendar();
-		User u1 = new User(1, "csarzen3");
+		User u1 = new User(1, "csarzen3", 1);
 		c.pr1_bookings.get(48*6).setUser(u1);
 		c.print();
 		c.reset();
