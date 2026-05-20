@@ -45,7 +45,7 @@ public class Calendar {
         }
     }
 
-    public String book(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, float duration) {
+    public String book(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, double duration) {
         //time is valid, duration is valid, room number valid
         //
 
@@ -59,9 +59,16 @@ public class Calendar {
         if (user.getHours() - duration < 0)
             return "fail, not enough hours: " + user.getHours();
 
+        //check to see if duration is 0.5 -> 3.0
+        if ((int)(duration * 10) % 5 != 0 && ((int)(duration * 10) % 5)/10 != duration) {
+            return "fail, duration needs to be 0.5 -> 3.0";
+        }
+
         // check to see if room number valid
         Booking booking;
         String timekey = formatDateToString(startTime);
+        if (time_to_index.get(timekey) == null)
+            return "fail, time needs to be in 30 minute increments";
         int i = time_to_index.get(timekey);
         if (roomNumber == 1) {
             booking = pr_bookings.get(i).getPr1();
@@ -72,7 +79,10 @@ public class Calendar {
         else
             return "fail, incorrect room number";
 
-        //
+
+        // need to implement time wrap check and incrementt check on user owning room
+        if (booking.getUser() != null)
+            return "fail, " + booking.getUser() + " has room";
 
         
 

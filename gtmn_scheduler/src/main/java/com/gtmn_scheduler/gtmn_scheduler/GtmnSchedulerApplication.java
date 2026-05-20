@@ -2,6 +2,8 @@ package com.gtmn_scheduler.gtmn_scheduler;
 
 import java.text.ParseException;
 
+import java.time.LocalDateTime;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -15,6 +17,10 @@ public class GtmnSchedulerApplication {
 		//c.print();
 		//c.reset();
 		//c.print();
+		LocalDateTime date = LocalDateTime.of(1995,2,20, 19, 30);
+		String s = c.book(1, "canweffplease", 1, 1, date, 0.5);
+		System.out.println(s);
+		c.print();
 		SpringApplication.run(GtmnSchedulerApplication.class, args);
 	}
 
