@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.springframework.cglib.core.Local;
 public class Calendar {
     //ArrayList<Booking> pr1_bookings;
     //ArrayList<Booking> pr2_bookings;
@@ -45,6 +47,7 @@ public class Calendar {
         }
     }
 
+    // TODO: might have to uh do some firebase auth token passing or a validation method once firebase is ready
     public String book(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, double duration) {
         //time is valid, duration is valid, room number valid
         //
@@ -59,8 +62,13 @@ public class Calendar {
         if (user.getHours() - duration < 0)
             return "fail, not enough hours: " + user.getHours();
 
-        //check to see if duration is 0.5 -> 3.0
-        if ((int)(duration * 10) % 5 != 0 && ((int)(duration * 10) % 5)/10 != duration) {
+        //check to see if duration is 0.5 -> 3.0, abs to make sure it is positive
+        double d = duration * 10;
+        int dint = (int)d;
+        double dround = (double)dint/10;
+        //System.out.println("ladeda " + dint + " " + dround + " " + Math.abs(duration));
+        if (dint % 5 != 0 || dround != Math.abs(duration)) {
+            
             return "fail, duration needs to be 0.5 -> 3.0";
         }
 
@@ -80,7 +88,8 @@ public class Calendar {
             return "fail, incorrect room number";
 
 
-        // need to implement time wrap check and incrementt check on user owning room
+        // need to implement time wrap check and increment check on user owning room
+
         if (booking.getUser() != null)
             return "fail, " + booking.getUser() + " has room";
 
@@ -90,6 +99,14 @@ public class Calendar {
         //return "fail";
         //return username;
 
+    }
+
+
+    // might not want to do idk, too specific?
+    public String book_now(int id, String username, int discordid, int roomNumber, double duration) {
+        LocalDateTime curDateTime = LocalDateTime.now();
+        // 2 cases, get cur hour, if min < 30 or min > 30
+        return "success";
     }
 
     // resets calendar for week
