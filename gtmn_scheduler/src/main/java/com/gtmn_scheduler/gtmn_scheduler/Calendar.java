@@ -53,11 +53,7 @@ public class Calendar {
         //
 
         //validating user, checking hours
-        User user;
-        if (users_with_bookings.containsKey(id))
-            user = users_with_bookings.get(id);
-        else
-            user = new User(id, username, discordid);
+        User user = getUserFromId(id, username, discordid);
 
         if (user.getHours() - duration < 0)
             return "fail, not enough hours: " + user.getHours();
@@ -103,7 +99,7 @@ public class Calendar {
             if (i >= pr_bookings.size())
                 return "fail, out of bounds";
             if (booking.user != null)
-                return "fail, " + booking.getUser() + " has room";
+                return "fail, " + booking.getUser().getUserId() + " has room";
 
             i += 1;
         }
@@ -128,6 +124,50 @@ public class Calendar {
         //return "fail";
         //return username;
 
+    }
+
+    private User getUserFromId(int id, String username, int discordid) {
+        User user;
+        if (users_with_bookings.containsKey(id))
+            user = users_with_bookings.get(id);
+        else
+            user = new User(id, username, discordid);
+        return user;
+    }
+
+    // TODO: need some type of firebase user auth
+    public String remove(int id, String username, int discordid, int roomNumber, LocalDateTime startTime) {
+        User user = getUserFromId(id, username, discordid);
+
+        Booking booking;
+        String timekey = formatDateToString(startTime);
+        if (time_to_index.get(timekey) == null)
+            return "fail, time needs to be in 30 minute increments";
+        int i = time_to_index.get(timekey);
+        if (roomNumber == 1) {
+            booking = pr_bookings.get(i).getPr1();
+        }
+        else if (roomNumber == 2) {
+            booking = pr_bookings.get(i).getPr2();
+        }
+        else
+            return "fail, incorrect room number";
+
+        while (i < pr_bookings.size()) {
+            System.out.println(i);
+            if (roomNumber == 1) {
+                booking = pr_bookings.get(i).getPr1();
+            }
+            else if (roomNumber == 2) {
+                booking = pr_bookings.get(i).getPr2();
+            }
+            if (booking.getUser() == null || booking.getUser().getUserId() != user.getUserId())
+                return "success";
+            booking.setUser(null);
+            i += 1;
+            user.addHours(0.5);
+        }
+        return "success";
     }
 
 

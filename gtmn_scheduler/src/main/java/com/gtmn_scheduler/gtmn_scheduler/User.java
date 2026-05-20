@@ -36,4 +36,10 @@ public class User {
         hours = hours - subtrahend;
         return true;
     }
+    public boolean addHours(double addend) {
+        if (addend < 0)
+            return false;
+        hours = hours + addend;
+        return true;
+    }
 }
