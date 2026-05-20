@@ -7,8 +7,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 public class Calendar {
-    ArrayList<Booking> pr1_bookings;
-    ArrayList<Booking> pr2_bookings;
+    //ArrayList<Booking> pr1_bookings;
+    //ArrayList<Booking> pr2_bookings;
+    ArrayList<Rooms> pr_bookings;
     HashMap<Integer, User> users_with_bookings;
     HashMap<String, Integer> time_to_index;
 
@@ -18,8 +19,9 @@ public class Calendar {
 
     // calendar start up
     public void init() throws ParseException {
-        pr1_bookings = new ArrayList<Booking>();
-        pr2_bookings = new ArrayList<Booking>();
+        //pr1_bookings = new ArrayList<Booking>();
+        //pr2_bookings = new ArrayList<Booking>();
+        pr_bookings = new ArrayList<Rooms>();
         users_with_bookings = new HashMap<>();
         time_to_index = new HashMap<>();
 
@@ -28,8 +30,9 @@ public class Calendar {
         for (int i = 0; i < 48*7; i++) {
             Booking pr1_booking = new Booking(null, date);
             Booking pr2_booking = new Booking(null, date);
-            pr1_bookings.add(pr1_booking);
-            pr2_bookings.add(pr2_booking);
+            //pr1_bookings.add(pr1_booking);
+            //pr2_bookings.add(pr2_booking);
+            pr_bookings.add(new Rooms(pr1_booking, pr2_booking));
             time_to_index.put(formatDateToString(date), i);
             //System.out.println(formatDateToString(date));
 
@@ -42,15 +45,40 @@ public class Calendar {
         }
     }
 
-    public User book(int id, String username, int discordid, int roomNumber, String startTime, float duration) {
+    public String book(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, float duration) {
         //time is valid, duration is valid, room number valid
         //
+
+        //validating user, checking hours
         User user;
         if (users_with_bookings.containsKey(id))
             user = users_with_bookings.get(id);
         else
             user = new User(id, username, discordid);
-        return user;
+
+        if (user.getHours() - duration < 0)
+            return "fail, not enough hours: " + user.getHours();
+
+        // check to see if room number valid
+        Booking booking;
+        String timekey = formatDateToString(startTime);
+        int i = time_to_index.get(timekey);
+        if (roomNumber == 1) {
+            booking = pr_bookings.get(i).getPr1();
+        }
+        else if (roomNumber == 2) {
+            booking = pr_bookings.get(i).getPr2();
+        }
+        else
+            return "fail, incorrect room number";
+
+        //
+
+        
+
+        return "success";
+        //return "fail";
+        //return username;
 
     }
 
@@ -65,10 +93,10 @@ public class Calendar {
 
     public void print() {
 		System.out.println("____________________________________________");
-        for (int i = 0; i < pr1_bookings.size(); i ++)
+        for (int i = 0; i < pr_bookings.size(); i ++)
         {
-            Booking temp1 = pr1_bookings.get(i);
-            Booking temp2 = pr2_bookings.get(i);
+            Booking temp1 = pr_bookings.get(i).getPr1();
+            Booking temp2 = pr_bookings.get(i).getPr2();
             System.out.println("pr1: " + temp1.user + " " + temp1.dt.getDayOfWeek() + " " + temp1.dt);
             System.out.println("pr2: " + temp2.user + " " + temp2.dt.getDayOfWeek() + " " + temp2.dt);
         }
