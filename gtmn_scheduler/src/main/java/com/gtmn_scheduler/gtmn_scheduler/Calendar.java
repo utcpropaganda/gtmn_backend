@@ -91,7 +91,6 @@ public class Calendar {
 
         // need to implement time wrap check and increment check on user owning room
         // time valid
-        System.out.println(timekey);
         // check to see if possible
         while (i < start_i + duration*2)
         {
@@ -101,7 +100,6 @@ public class Calendar {
             else if (roomNumber == 2) {
                 booking = pr_bookings.get(i).getPr2();
             }
-            System.out.println(i);
             if (i >= pr_bookings.size())
                 return "fail, out of bounds";
             if (booking.user != null)
@@ -119,17 +117,12 @@ public class Calendar {
             else if (roomNumber == 2) {
                 booking = pr_bookings.get(i).getPr2();
             }
-            System.out.println(i);
-            /*if (i >= pr_bookings.size())
-                return "fail, out of bounds";
-            if (booking.user != null)
-                return "fail, " + booking.getUser() + " has room";
-            */
             booking.setUser(user);
-
+            user.subtractHours(0.5);
             i += 1;
         }
         
+        users_with_bookings.put(user.getUserId(), user);
 
         return "success";
         //return "fail";

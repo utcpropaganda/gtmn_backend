@@ -22,7 +22,9 @@ public class GtmnSchedulerApplication {
 		System.out.println(s);
 		s = c.book(1, "canweffplease", 1, 1, date, 2);
 		System.out.println(s);
-		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(30), 2);
+		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(30), 3);
+		System.out.println(s);
+		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(30), 2.5);
 		System.out.println(s);
 		//c.print();
 		SpringApplication.run(GtmnSchedulerApplication.class, args);
