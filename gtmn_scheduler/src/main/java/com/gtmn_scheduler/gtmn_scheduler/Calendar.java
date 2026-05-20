@@ -31,7 +31,7 @@ public class Calendar {
             pr1_bookings.add(pr1_booking);
             pr2_bookings.add(pr2_booking);
             time_to_index.put(formatDateToString(date), i);
-            System.out.println(formatDateToString(date));
+            //System.out.println(formatDateToString(date));
 
             LocalDateTime temp = date.plusMinutes(30);
             if (temp.isBefore(date))
@@ -43,6 +43,8 @@ public class Calendar {
     }
 
     public User book(int id, String username, int discordid, int roomNumber, String startTime, float duration) {
+        //time is valid, duration is valid, room number valid
+        //
         User user;
         if (users_with_bookings.containsKey(id))
             user = users_with_bookings.get(id);
