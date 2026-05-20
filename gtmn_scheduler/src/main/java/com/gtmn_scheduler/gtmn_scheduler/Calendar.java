@@ -72,12 +72,13 @@ public class Calendar {
             return "fail, duration needs to be 0.5 -> 3.0";
         }
 
-        // check to see if room number valid
+        // check to see if room number valid and time in 30 min increments, gets index with i
         Booking booking;
         String timekey = formatDateToString(startTime);
         if (time_to_index.get(timekey) == null)
             return "fail, time needs to be in 30 minute increments";
         int i = time_to_index.get(timekey);
+        int start_i = i;
         if (roomNumber == 1) {
             booking = pr_bookings.get(i).getPr1();
         }
@@ -89,10 +90,45 @@ public class Calendar {
 
 
         // need to implement time wrap check and increment check on user owning room
+        // time valid
+        System.out.println(timekey);
+        // check to see if possible
+        while (i < start_i + duration*2)
+        {
+            if (roomNumber == 1) {
+                booking = pr_bookings.get(i).getPr1();
+            }
+            else if (roomNumber == 2) {
+                booking = pr_bookings.get(i).getPr2();
+            }
+            System.out.println(i);
+            if (i >= pr_bookings.size())
+                return "fail, out of bounds";
+            if (booking.user != null)
+                return "fail, " + booking.getUser() + " has room";
 
-        if (booking.getUser() != null)
-            return "fail, " + booking.getUser() + " has room";
+            i += 1;
+        }
+        //books
+        i = start_i;
+        while (i < start_i + duration*2)
+        {
+            if (roomNumber == 1) {
+                booking = pr_bookings.get(i).getPr1();
+            }
+            else if (roomNumber == 2) {
+                booking = pr_bookings.get(i).getPr2();
+            }
+            System.out.println(i);
+            /*if (i >= pr_bookings.size())
+                return "fail, out of bounds";
+            if (booking.user != null)
+                return "fail, " + booking.getUser() + " has room";
+            */
+            booking.setUser(user);
 
+            i += 1;
+        }
         
 
         return "success";

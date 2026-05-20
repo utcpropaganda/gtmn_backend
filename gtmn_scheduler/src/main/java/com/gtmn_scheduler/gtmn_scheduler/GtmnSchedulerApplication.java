@@ -20,7 +20,9 @@ public class GtmnSchedulerApplication {
 		LocalDateTime date = LocalDateTime.of(1995,2,20, 19, 30);
 		String s = c.book(1, "canweffplease", 1, 1, date, 0.5);
 		System.out.println(s);
-		s = c.book(1, "canweffplease", 1, 1, date, 2.54);
+		s = c.book(1, "canweffplease", 1, 1, date, 2);
+		System.out.println(s);
+		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(30), 2);
 		System.out.println(s);
 		//c.print();
 		SpringApplication.run(GtmnSchedulerApplication.class, args);
