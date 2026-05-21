@@ -30,7 +30,10 @@ public class GtmnSchedulerApplication {
 		System.out.println(s);
 		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(60), 2.5);
 		System.out.println(s);
-		c.print();
+		User u = c.who_has(1, date);
+		System.out.println(u);
+		u = c.who_has(1, date.plusDays(1));
+		System.out.println(u);
 		SpringApplication.run(GtmnSchedulerApplication.class, args);
 	}
 

@@ -170,6 +170,17 @@ public class Calendar {
         return "success";
     }
 
+    public User who_has(int roomNumber, LocalDateTime startTime) {
+        if (time_to_index.containsKey(formatDateToString(startTime))) {
+            Rooms r = pr_bookings.get(time_to_index.get(formatDateToString(startTime)));
+            if (roomNumber == 1)
+                return r.getPr1().getUser();
+            if (roomNumber == 2)
+                return r.getPr2().getUser();
+        }
+        return null;
+    }
+
 
     // might not want to do idk, too specific?
     public String book_now(int id, String username, int discordid, int roomNumber, double duration) {
