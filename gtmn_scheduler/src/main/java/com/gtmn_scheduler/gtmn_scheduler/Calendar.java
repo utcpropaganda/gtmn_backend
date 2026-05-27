@@ -13,7 +13,7 @@ public class Calendar {
     //ArrayList<Booking> pr2_bookings;
     ArrayList<Rooms> pr_bookings;
     HashMap<Integer, User> users_with_bookings;
-    HashMap<String, Integer> time_to_index;
+    HashMap<String, Integer> time_to_index; // 
 
     public Calendar() throws ParseException {
         init();
@@ -24,7 +24,7 @@ public class Calendar {
         //pr1_bookings = new ArrayList<Booking>();
         //pr2_bookings = new ArrayList<Booking>();
         pr_bookings = new ArrayList<Rooms>();
-        users_with_bookings = new HashMap<>();
+        users_with_bookings = new HashMap<>(); // cached for accessing user's hours 
         time_to_index = new HashMap<>();
 
         LocalDateTime date = LocalDateTime.of(1995,2,20, 19, 30);
@@ -72,17 +72,12 @@ public class Calendar {
         Booking booking;
         String timekey = formatDateToString(startTime);
         if (time_to_index.get(timekey) == null)
-            return "fail, time needs to be in 30 minute increments";
+            return "fail, time invalid";
         int i = time_to_index.get(timekey);
         int start_i = i;
-        if (roomNumber == 1) {
-            booking = pr_bookings.get(i).getPr1();
-        }
-        else if (roomNumber == 2) {
-            booking = pr_bookings.get(i).getPr2();
-        }
-        else
-            return "fail, incorrect room number";
+        booking = pr_bookings.get(i).getBooking(roomNumber);
+        if (booking == null) 
+            return "fail, roomNumber invalid";
 
 
         // need to implement time wrap check and increment check on user owning room
@@ -90,14 +85,9 @@ public class Calendar {
         // check to see if possible
         while (i < start_i + duration*2)
         {
-            if (roomNumber == 1) {
-                booking = pr_bookings.get(i).getPr1();
-            }
-            else if (roomNumber == 2) {
-                booking = pr_bookings.get(i).getPr2();
-            }
             if (i >= pr_bookings.size())
-                return "fail, out of bounds";
+                return "fail, time out of bounds";
+            booking = pr_bookings.get(i).getBooking(roomNumber);
             if (booking.user != null)
                 return "fail, " + booking.getUser().getUserId() + " has room";
 
@@ -107,12 +97,7 @@ public class Calendar {
         i = start_i;
         while (i < start_i + duration*2)
         {
-            if (roomNumber == 1) {
-                booking = pr_bookings.get(i).getPr1();
-            }
-            else if (roomNumber == 2) {
-                booking = pr_bookings.get(i).getPr2();
-            }
+            booking = pr_bookings.get(i).getBooking(roomNumber);
             booking.setUser(user);
             user.subtractHours(0.5);
             i += 1;
@@ -138,29 +123,20 @@ public class Calendar {
     // TODO: need some type of firebase user auth
     public String remove(int id, String username, int discordid, int roomNumber, LocalDateTime startTime) {
         User user = getUserFromId(id, username, discordid);
+        if (user.getHours() == 3.0)
+            return "fail, no hours booked";
 
         Booking booking;
         String timekey = formatDateToString(startTime);
         if (time_to_index.get(timekey) == null)
-            return "fail, time needs to be in 30 minute increments";
+            return "fail, invalid time";
         int i = time_to_index.get(timekey);
-        if (roomNumber == 1) {
-            booking = pr_bookings.get(i).getPr1();
-        }
-        else if (roomNumber == 2) {
-            booking = pr_bookings.get(i).getPr2();
-        }
-        else
+        booking = pr_bookings.get(i).getBooking(roomNumber);
+        if (booking == null)
             return "fail, incorrect room number";
 
         while (i < pr_bookings.size()) {
-            System.out.println(i);
-            if (roomNumber == 1) {
-                booking = pr_bookings.get(i).getPr1();
-            }
-            else if (roomNumber == 2) {
-                booking = pr_bookings.get(i).getPr2();
-            }
+            booking = pr_bookings.get(i).getBooking(roomNumber);
             if (booking.getUser() == null || booking.getUser().getUserId() != user.getUserId())
                 return "success";
             booking.setUser(null);
@@ -173,14 +149,10 @@ public class Calendar {
     public User who_has(int roomNumber, LocalDateTime startTime) {
         if (time_to_index.containsKey(formatDateToString(startTime))) {
             Rooms r = pr_bookings.get(time_to_index.get(formatDateToString(startTime)));
-            if (roomNumber == 1)
-                return r.getPr1().getUser();
-            if (roomNumber == 2)
-                return r.getPr2().getUser();
+            r.getBooking(roomNumber).getUser();
         }
         return null;
     }
-
 
     // might not want to do idk, too specific?
     public String book_now(int id, String username, int discordid, int roomNumber, double duration) {

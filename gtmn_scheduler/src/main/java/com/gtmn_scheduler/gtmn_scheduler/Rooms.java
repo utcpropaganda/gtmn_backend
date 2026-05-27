@@ -16,4 +16,12 @@ public class Rooms {
     public Booking getPr2() {
         return pr2;
     }
+
+    public Booking getBooking(int roomNumber) {
+        if (roomNumber == 1)
+            return pr1;
+        if (roomNumber == 2)
+            return pr2;
+        return null;
+    }
 }
