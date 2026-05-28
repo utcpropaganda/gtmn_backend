@@ -74,7 +74,46 @@ public class GtmnSchedulerApplication {
 		s = c.book(10, "user10", 10, 2, date, 2);
 		System.out.println("Test 10: " + s);
 		c.print();
+	}
 
+	/* TESTS
+		 - Pre: Book some times 
+		 - Remove booking: pass : GOOD
+		 - Remove booking user doesn't have: fail : GOOD
+		 - Remove null booking: fail : GOOD
+		 - remove booking starting from middle: pass: GOOD
+		 - remove booking from different pr: fail: 
+	*/
+
+	public static void TestRemove() throws ParseException {
+		Calendar c = new Calendar();
+		LocalDateTime date = LocalDateTime.of(1995, 2, 20 ,19, 30);
+
+		c.book(1, "user1", 1, 1, date, 0.5);
+		c.book(2, "user2", 2, 1, date.plusDays(1),1.5);
+		c.book(3, "user3", 3, 1, date.plusDays(2), 3);
+
+		System.out.println("before removal!");
+		c.print();
+
+		String s = c.remove(1, "user1", 1, 1, date);
+		System.out.println("TEST1: " + s);
+
+		s = c.remove(2, "user2", 2, 1, date);
+		System.out.println("Test2: " + s);
+
+		s = c.remove(1,"user1", 1, 1, date.plusHours(1));
+		System.out.println("Test3: " + s);
+		
+		LocalDateTime date2 = date.plusDays(1).plusMinutes(30);
+		s = c.remove(2, "user2", 2, 1, date2);
+		System.out.println("Test4: " + s);
+
+		date2 = date.plusDays(1);
+		s = c.remove(2, "user2", 2, 2, date2);
+		System.out.println("Test 5: " + s);
+
+		c.print();
 	}
 
 	public static void main(String[] args) throws ParseException {
@@ -84,7 +123,8 @@ public class GtmnSchedulerApplication {
 		//c.print();
 		//c.reset();
 		//c.print();
-		TestBooking();
+		//TestBooking();
+		TestRemove();
 		SpringApplication.run(GtmnSchedulerApplication.class, args);
 	}
 

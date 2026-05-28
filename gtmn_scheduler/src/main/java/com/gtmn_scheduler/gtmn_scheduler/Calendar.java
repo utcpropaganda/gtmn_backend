@@ -130,8 +130,8 @@ public class Calendar {
             return "fail, invalid time";
         int i = time_to_index.get(timekey);
         booking = pr_bookings.get(i).getBooking(roomNumber);
-        if (booking == null)
-            return "fail, incorrect room number";
+        if (booking == null || booking.getUser() != user)
+            return "fail, you do not have this room at this time";
 
         while (i < pr_bookings.size()) {
             booking = pr_bookings.get(i).getBooking(roomNumber);
