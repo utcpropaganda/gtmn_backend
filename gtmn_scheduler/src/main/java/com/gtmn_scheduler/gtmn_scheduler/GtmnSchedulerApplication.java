@@ -10,25 +10,71 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class GtmnSchedulerApplication {
 
-	public static void chrisTestStuff() throws ParseException {
+	/* TESTS
+		 - booking when noone has: pass : GOOD
+		 - booking when someone has: fail : GOOD
+		 - booking overflow to next week: fail : GOOD
+		 - booking more than 3 hr: fail : GOOD
+		 - booking 0 hr: fail : BAD
+		 - booking all 3 hr in .5 increments: pass : GOOD
+		 - book time not in 30 min inc : fail: GOOD
+		 - booking hr not in .5 inc: fail : GOOD
+		 - book pr not 1 or 2: fail : GOOD
+		 - book day overlap: pass: GOOD
+	*/
+
+	public static void TestBooking() throws ParseException {
 		Calendar c = new Calendar();
-		LocalDateTime date = LocalDateTime.of(1995,2,20, 19, 30);
-		String s = c.book(1, "canweffplease", 1, 1, date, 0.5);
-		System.out.println(s);
-		s = c.book(1, "canweffplease", 1, 1, date, 2);
-		System.out.println(s);
-		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(30), 3);
-		System.out.println(s);
-		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(30), 2.5);
-		System.out.println(s);
-		s = c.remove(1, "canweffplease", 1, 1, date.plusMinutes(30));
-		System.out.println(s);
-		s = c.book(1, "canweffplease", 1, 1, date.plusMinutes(60), 2.5);
-		System.out.println(s);
-		User u = c.who_has(1, date);
-		System.out.println(u);
-		u = c.who_has(1, date.plusDays(1));
-		System.out.println(u);
+		
+		LocalDateTime date = LocalDateTime.of(1995,2,20, 19, 30); // mon 7:30 pm start of week
+		String s = c.book(1, "test1", 1, 1, date, .5);
+		System.out.println("Test 1: " + s);
+		
+		s = c.book(2, "test2", 2, 1, date, 1);
+		System.out.println("Test 2: " + s);
+
+		date = LocalDateTime.of(1995, 2, 27, 18, 30);
+		s = c.book(3, "test3", 3, 1, date, 3);
+		System.out.println("Test3: " + s);
+
+		date = LocalDateTime.of(1995, 2, 20, 19,30);
+		s = c.book( 4, "test4", 4, 2, date, 3.5);
+		System.out.println("Test4: "+ s);
+
+		s = c.book(5,"test5",5, 2, date, 0);
+		System.out.println("Test5: " + s);
+
+		date = LocalDateTime.of(1995, 2, 21, 10, 30);
+		s = c.book(6,"user6",6,1,date,.5);
+		date = LocalDateTime.of(1995, 2, 21, 11, 30);
+		String s2 = c.book(6,"user6",6,1,date,.5);
+		date = LocalDateTime.of(1995, 2, 21, 12, 30);
+		String s3 = c.book(6,"user6",6,1,date,.5);
+		date = LocalDateTime.of(1995, 2, 21, 13, 30);
+		String s4 = c.book(6,"user6",6,1,date,.5);
+		date = LocalDateTime.of(1995, 2, 21, 14, 30);
+		String s5 = c.book(6,"user6",6,1,date,.5);
+		date = LocalDateTime.of(1995, 2, 21, 15, 30);
+		String s6 = c.book(6,"user6",6,1,date,.5);
+		System.out.println("Test 6: " + s + s2+s3+s4+s5+s6);
+
+		date = LocalDateTime.of(1995, 2, 20, 21, 20);
+		s = c.book(7, "user7", 7, 2, date, 2);
+		System.out.println("Test 7: " + s);
+
+		date = LocalDateTime.of(1995, 2, 23, 21, 20);
+		s = c.book(8, "user8", 8, 1, date, .2);
+		System.out.println("Test 8: " + s);
+
+		date = LocalDateTime.of(1995, 2, 23, 21, 30);
+		s = c.book(9, "user9", 9, 3, date, .5);
+		System.out.println("Test 9: " + s);
+
+		date = LocalDateTime.of(1995, 2, 24, 23, 30);
+		s = c.book(10, "user10", 10, 2, date, 2);
+		System.out.println("Test 10: " + s);
+		c.print();
+
 	}
 
 	public static void main(String[] args) throws ParseException {
@@ -38,7 +84,7 @@ public class GtmnSchedulerApplication {
 		//c.print();
 		//c.reset();
 		//c.print();
-		chrisTestStuff();
+		TestBooking();
 		SpringApplication.run(GtmnSchedulerApplication.class, args);
 	}
 

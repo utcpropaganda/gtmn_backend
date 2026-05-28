@@ -32,11 +32,8 @@ public class Calendar {
         for (int i = 0; i < 48*7; i++) {
             Booking pr1_booking = new Booking(null, date);
             Booking pr2_booking = new Booking(null, date);
-            //pr1_bookings.add(pr1_booking);
-            //pr2_bookings.add(pr2_booking);
             pr_bookings.add(new Rooms(pr1_booking, pr2_booking));
             time_to_index.put(formatDateToString(date), i);
-            //System.out.println(formatDateToString(date));
 
             LocalDateTime temp = date.plusMinutes(30);
             if (temp.isBefore(date))
@@ -47,11 +44,14 @@ public class Calendar {
         }
     }
 
+    // {!reserve} {1} {monday 7:30pm} {3}
+    // command, room, startTime, duration
     // TODO: might have to uh do some firebase auth token passing or a validation method once firebase is ready
     public String book(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, double duration) {
+        if (duration == 0)
+            return "fail, duration 0";
         //time is valid, duration is valid, room number valid
         //
-
         //validating user, checking hours
         User user = getUserFromId(id, username, discordid);
 
@@ -106,8 +106,6 @@ public class Calendar {
         users_with_bookings.put(user.getUserId(), user);
 
         return "success";
-        //return "fail";
-        //return username;
 
     }
 
@@ -176,8 +174,10 @@ public class Calendar {
         {
             Booking temp1 = pr_bookings.get(i).getPr1();
             Booking temp2 = pr_bookings.get(i).getPr2();
-            System.out.println("pr1: " + temp1.user + " " + temp1.dt.getDayOfWeek() + " " + temp1.dt);
-            System.out.println("pr2: " + temp2.user + " " + temp2.dt.getDayOfWeek() + " " + temp2.dt);
+            if (temp1.getUser() != null)
+                System.out.println("pr1: " + temp1.user.getUsername() + " " + temp1.dt.getDayOfWeek() + " " + temp1.dt);
+            if (temp2.getUser() != null)
+                System.out.println("pr2: " + temp2.user.getUsername() + " " + temp2.dt.getDayOfWeek() + " " + temp2.dt);
         }
     }
 }
