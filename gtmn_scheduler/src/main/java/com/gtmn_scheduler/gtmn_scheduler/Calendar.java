@@ -47,7 +47,7 @@ public class Calendar {
     // {!reserve} {1} {monday 7:30pm} {3}
     // command, room, startTime, duration
     // TODO: might have to uh do some firebase auth token passing or a validation method once firebase is ready
-    public String book(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, double duration) {
+    public String reserve(int id, String username, int discordid, int roomNumber, LocalDateTime startTime, double duration) {
         if (duration == 0)
             return "fail, duration 0";
         //time is valid, duration is valid, room number valid
@@ -119,7 +119,7 @@ public class Calendar {
     }
 
     // TODO: need some type of firebase user auth
-    public String remove(int id, String username, int discordid, int roomNumber, LocalDateTime startTime) {
+    public String cancel(int id, String username, int discordid, int roomNumber, LocalDateTime startTime) {
         User user = getUserFromId(id, username, discordid);
         if (user.getHours() == 3.0)
             return "fail, no hours booked";
@@ -151,6 +151,20 @@ public class Calendar {
         }
         return null;
     }
+
+    public String display() {
+        // send a simple list of reservations 
+        // discord bot and web will handle
+        // pretty picture
+        return "fail, display not implemented";
+    }
+
+    public double getUserHours(int id, String username, int discordid) {
+        User user = getUserFromId(id, username, discordid);
+        return user.getHours();
+    }
+
+
 
     // might not want to do idk, too specific?
     public String book_now(int id, String username, int discordid, int roomNumber, double duration) {

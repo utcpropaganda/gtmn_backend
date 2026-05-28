@@ -1,11 +1,16 @@
 package com.gtmn_scheduler.gtmn_scheduler;
 
 public class User {
+    private static final int UNDECLARED = 0;
+    private static final int OFFICER = 1;
+    private static final int MEMBER = 2;
+
     private int id;
     private String username; // this will be email
     private int discordid; // this will be used for discord bot
     // might need more stuff eventually
     private double hours; // represents how many hours a user has available to reserve
+    private int privilege = UNDECLARED;
 
     public User(int id, String username, int discordid) {
         this.id = id;
@@ -41,5 +46,10 @@ public class User {
             return false;
         hours = hours + addend;
         return true;
+    }
+
+    public int privilegeLookup() {
+        // TODO: some firebase search for user perms
+        return OFFICER;
     }
 }
