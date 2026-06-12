@@ -47,13 +47,13 @@ public class Controller {
     }
 
     @GetMapping("/who_has")
-    public User who_has() {
-        return cBean.getCalendar().who_has();
+    public String who_has() {
+        return "not implemented";
     }
 
     @GetMapping("/display")
     public String display() {
-        return "not implemented";
+        return cBean.getCalendar().display();
     }
 
     @GetMapping("/hours")
