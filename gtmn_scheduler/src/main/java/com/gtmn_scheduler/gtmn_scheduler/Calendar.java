@@ -19,6 +19,10 @@ public class Calendar {
         init();
     }
 
+    public String CheckHealth() {
+        return "OK";
+    }
+
     // calendar start up
     public void init() throws ParseException {
         //pr1_bookings = new ArrayList<Booking>();
@@ -159,12 +163,24 @@ public class Calendar {
         return "fail, display not implemented";
     }
 
-    public double getUserHours(int id, String username, int discordid) {
+    private double getUserHours(int id, String username, int discordid) {
         User user = getUserFromId(id, username, discordid);
         return user.getHours();
     }
 
+    // TODO: implement :D
+    // returns current hours user has available
+    public String hours() {
+        return "fail, not implemented";
+    }
 
+    public String record() {
+        return "fail, not implemented";
+    }
+
+    public String unrecord() {
+        return "fail, not implmeneted";
+    }
 
     // might not want to do idk, too specific?
     public String book_now(int id, String username, int discordid, int roomNumber, double duration) {
