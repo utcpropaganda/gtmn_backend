@@ -12,7 +12,7 @@ def user(uid):
 
 def pixel(img, index):
     x, y = cell_origin(index)
-    return img.getpixel((x + CELL_W - 3, y + CELL_H - 3))   # inside the cell, away from the label
+    return img.getpixel((x + CELL_W - 3, y + CELL_H - 3))
 
 
 def test_cell_style_priorities():
