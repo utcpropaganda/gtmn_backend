@@ -25,14 +25,6 @@ Backend settings (environment variables):
 | `GTMN_API_KEY` | none (required) | shared secret the bot sends in `X-Api-Key` |
 | `GTMN_STATE_FILE` | `calendar_state.txt` | where bookings are saved; empty = memory only |
 
-## Booking rules (enforced by the backend)
-
-- Rooms 1 and 2, half-hour slots. The week runs Monday 7:30pm to the next Monday 7:30pm (New York time) and then clears.
-- Each member gets 3 hours a week across both rooms, booked in 0.5-hour steps.
-- No booking or cancelling slots that have already started (the current half hour is still bookable), and no booking past the weekly reset.
-- Officers can book recording sessions (both rooms) or close one room. That removes overlapping member bookings, refunds those hours, and the bot pings the people affected.
-- Many people booking at the same moment: exactly one gets the slot, and nobody can go over 3 hours.
-
 ## API
 
 Every endpoint except `/api/healthcheck` needs the header `X-Api-Key`. Days are `monday`..`sunday`, times are 24-hour `HH:mm` on :00 or :30, durations are hours, and Discord IDs are strings.
@@ -64,14 +56,17 @@ Errors look like `{"error": "SLOT_TAKEN", "message": "...", "details": {...}}`:
 ## Tests
 
 ```bash
-# backend: rules, concurrency, saving/loading, and HTTP tests against a real server on a random port
-cd gtmn_scheduler && ./mvnw test
+# tests for backend: rules, concurrency, saving/loading, and HTTP tests
+cd gtmn_scheduler
+./mvnw test
 
-# bot: parsing, the HTTP client, every command, the schedule image (no Discord or backend needed)
-cd discord_bot && pip install -r requirements-dev.txt && pytest
+# tests for bot: parsing, the HTTP client, every command, the schedule image
+cd discord_bot
+pip install -r requirements-dev.txt
+pytest
 
 # end-to-end: the bot's client and commands against a running backend
-# (these RESET the calendar, so use a local backend, never the real one)
+# Warning :3 THIS RESETS THE CALENDAR
 cd gtmn_scheduler && GTMN_API_KEY=dev-key GTMN_STATE_FILE= ./mvnw spring-boot:run
 cd discord_bot && GTMN_LIVE_BACKEND_URL=http://localhost:8080 GTMN_API_KEY=dev-key pytest -m live -v
 ```
