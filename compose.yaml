@@ -1,0 +1,23 @@
+services:
+  scheduler:
+    build: ./gtmn_scheduler
+    volumes:
+      - ./supabase/prod-ca-2021.crt:/app/supabase-ca.crt:ro
+    restart: unless-stopped
+    environment:
+      GTMN_API_KEY: ${GTMN_API_KEY:?Set GTMN_API_KEY}
+      GTMN_DB_URL: ${GTMN_DB_URL:?Set GTMN_DB_URL}
+      GTMN_DB_USER: ${GTMN_DB_USER:?Set GTMN_DB_USER}
+      GTMN_DB_PASSWORD: ${GTMN_DB_PASSWORD:?Set GTMN_DB_PASSWORD}
+  bot:
+    build: ./discord_bot
+    restart: unless-stopped
+    depends_on:
+      scheduler:
+        condition: service_healthy
+    environment:
+      GTMN_BACKEND_URL: http://scheduler:8080
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set DISCORD_TOKEN}
+      GTMN_API_KEY: ${GTMN_API_KEY:?Set GTMN_API_KEY}
+      PR_ACCESS_ROLE_ID: ${PR_ACCESS_ROLE_ID:-1489290466573947033}
+      ADMIN_ROLE_ID: ${ADMIN_ROLE_ID:-1489297257785463035}

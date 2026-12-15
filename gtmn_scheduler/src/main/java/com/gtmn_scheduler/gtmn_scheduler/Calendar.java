@@ -30,21 +30,26 @@ public class Calendar {
     private final StateStore store; // null = don't persist
     private final Holder[][] slots = new Holder[ROOMS][Slots.SLOTS_PER_WEEK];
     private LocalDateTime weekStart;
+    private boolean needsReload;
 
     public Calendar(Clock clock, ZoneId zone, StateStore store) {
         this.clock = clock;
         this.zone = zone;
         this.store = store;
         this.weekStart = Slots.weekStart(localNow());
-        if (store != null) {
-            store.load().ifPresent(state -> {
-                if (state.weekStart().equals(weekStart)) {
-                    for (int r = 0; r < ROOMS; r++)
-                        System.arraycopy(state.slots()[r], 0, slots[r], 0, Slots.SLOTS_PER_WEEK);
-                }
-                // otherwise the saved state is from an earlier week and is dropped
-            });
-        }
+        if (store != null)
+            reload();
+    }
+
+    private void reload() {
+        var saved = store.load();
+        clearUnlocked();
+        weekStart = Slots.weekStart(localNow());
+        saved.filter(state -> state.weekStart().equals(weekStart)).ifPresent(state -> {
+            for (int r = 0; r < ROOMS; r++)
+                System.arraycopy(state.slots()[r], 0, slots[r], 0, Slots.SLOTS_PER_WEEK);
+        });
+        needsReload = false;
     }
 
     // member actions
@@ -211,6 +216,8 @@ public class Calendar {
     }
 
     public synchronized void reset() {
+        if (needsReload)
+            reload();
         weekStart = Slots.weekStart(localNow());
         clearUnlocked();
         persist();
@@ -243,6 +250,8 @@ public class Calendar {
     }
 
     private void rollover() {
+        if (needsReload)
+            reload();
         LocalDateTime current = Slots.weekStart(localNow());
         if (!current.equals(weekStart)) {
             weekStart = current;
@@ -276,7 +285,11 @@ public class Calendar {
     }
 
     private void persist() {
-        if (store != null)
+        if (store != null) {
+            // A failed commit can have an unknown outcome. Reload before serving any more requests.
+            needsReload = true;
             store.save(weekStart, slots);
+            needsReload = false;
+        }
     }
 }

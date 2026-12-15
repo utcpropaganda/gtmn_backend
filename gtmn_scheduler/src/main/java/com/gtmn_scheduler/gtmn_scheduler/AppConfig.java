@@ -1,6 +1,7 @@
 package com.gtmn_scheduler.gtmn_scheduler;
 
-import java.nio.file.Path;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.ZoneId;
 
@@ -22,10 +23,8 @@ public class AppConfig {
     }
 
     @Bean
-    public Calendar calendar(Clock clock,
-                             @Value("${gtmn.timezone:America/New_York}") String timezone,
-                             @Value("${gtmn.state-file:}") String stateFile) {
-        StateStore store = stateFile.isBlank() ? null : new StateStore(Path.of(stateFile), Calendar.ROOMS);
-        return new Calendar(clock, ZoneId.of(timezone), store);
+    public Calendar calendar(Clock clock, @Value("${gtmn.timezone}") String timezone,
+                             JdbcTemplate jdbc, TransactionTemplate transactions) {
+        return new Calendar(clock, ZoneId.of(timezone), new StateStore(jdbc, transactions));
     }
 }
