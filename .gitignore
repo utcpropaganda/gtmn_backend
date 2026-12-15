@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.crt
+*.key
+*.p12
+secrets/
+calendar_state.txt*
+*.dump
+*.sql
+!supabase/schema.sql
+!gtmn_scheduler/src/test/resources/schema.sql
+.venv/
+__pycache__/
+# Public Supabase trust anchor, no private key
+!supabase/prod-ca-2021.crt

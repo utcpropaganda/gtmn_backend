@@ -5,39 +5,42 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Comparator;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.ConcurrentModificationException;
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.core.io.ClassPathResource;
 
 class StateStoreTest {
-    Path dir;
-    Path file;
+    SingleConnectionDataSource db;
+    JdbcTemplate jdbc;
     MutableClock clock;
 
     @BeforeEach
-    void setUp() throws IOException {
-        dir = Files.createTempDirectory("gtmn-state-test");
-        file = dir.resolve("calendar_state.txt");
+    void setUp() {
+        db = new SingleConnectionDataSource("jdbc:h2:mem:", "sa", "", true);
+        new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(db);
+        jdbc = new JdbcTemplate(db);
         clock = MutableClock.atLocal(MutableClock.WEEK_START);
     }
 
     @AfterEach
-    void tearDown() throws IOException {
-        try (Stream<Path> walk = Files.walk(dir)) {
-            for (Path p : walk.sorted(Comparator.reverseOrder()).toList())
-                Files.deleteIfExists(p);
-        }
+    void tearDown() {
+        db.destroy();
     }
 
     Calendar newCalendar() {
-        return new Calendar(clock, MutableClock.CLUB_ZONE, new StateStore(file, Calendar.ROOMS));
+        var tx = new TransactionTemplate(new DataSourceTransactionManager(db));
+        return new Calendar(clock, MutableClock.CLUB_ZONE, new StateStore(jdbc, tx));
     }
 
     @Test
@@ -73,64 +76,34 @@ class StateStoreTest {
     }
 
     @Test
-    void rolloverWhileRunningIsSaved() throws IOException {
+    void rolloverWhileRunningIsSaved() {
         Calendar cal = newCalendar();
         cal.reserve(5, 1, Slots.index("tuesday", "20:00"), 2);
         clock.setLocal("2026-12-14T19:30");
         cal.halfHoursLeft(5); // any call triggers the rollover
-        assertTrue(Files.readString(file).contains("week 2026-12-14T19:30"));
-        assertFalse(Files.readString(file).contains("slot "));
+        assertEquals(0, jdbc.queryForObject("select count(*) from gtmn.slots", Integer.class));
+        assertEquals(cal.getWeekStart(), jdbc.queryForObject(
+                "select week_start from gtmn.calendar", java.time.LocalDateTime.class));
     }
 
     @Test
-    void missingFileStartsEmpty() {
-        assertFalse(Files.exists(file));
+    void staleWriterReloadsInsteadOfReplacingBookings() {
+        Calendar stale = newCalendar();
+        newCalendar().reserve(1, 1, 10, 1);
+        assertThrows(ConcurrentModificationException.class, () -> stale.reserve(2, 2, 11, 1));
+        assertNull(stale.whoHas(2, 11));
+        assertTrue(stale.whoHas(1, 10).isUser(1));
+    }
+
+    @Test
+    void failedBatchRollsBackAndReloads() {
         Calendar cal = newCalendar();
-        assertEquals(6, cal.halfHoursLeft(5));
-    }
-
-    @Test
-    void corruptFileStartsEmptyAndKeepsACopy() throws IOException {
-        Files.writeString(file, "this is not a calendar\n");
-        Calendar cal = newCalendar();
-        assertEquals(6, cal.halfHoursLeft(5));
-        assertTrue(Files.exists(dir.resolve("calendar_state.txt.corrupt")));
-        cal.reserve(5, 1, Slots.index("tuesday", "20:00"), 1);
-        assertTrue(newCalendar().whoHas(1, Slots.index("tuesday", "20:00")).isUser(5));
-    }
-
-    @Test
-    void badLinesCountAsCorrupt() throws IOException {
-        String[] bad = {
-                "gtmn-state v1\nweek 2026-12-07T19:30\nslot 3 0 R\n",          // room out of range
-                "gtmn-state v1\nweek 2026-12-07T19:30\nslot 1 336 R\n",        // index out of range
-                "gtmn-state v1\nweek 2026-12-07T19:30\nslot 1 0 U\n",          // missing id
-                "gtmn-state v1\nweek 2026-12-07T19:30\nslot 1 0 U abc\n",      // bad id
-                "gtmn-state v1\nweek 2026-12-07T19:30\nslot 1 0 X\n",          // bad holder
-                "gtmn-state v1\nweek yesterday\n",                              // bad date
-                "gtmn-state v2\nweek 2026-12-07T19:30\n",                       // unknown version
-                ""};
-        StateStore store = new StateStore(file, Calendar.ROOMS);
-        for (String content : bad) {
-            Files.writeString(file, content);
-            assertTrue(store.load().isEmpty(), content);
-        }
-    }
-
-    @Test
-    void noTempFileIsLeftBehind() throws IOException {
-        Calendar cal = newCalendar();
-        for (int i = 0; i < 5; i++)
-            cal.reserve(100 + i, 1, i * 3 + 10, 1);
-        try (Stream<Path> files = Files.list(dir)) {
-            assertEquals(List.of("calendar_state.txt"), files.map(p -> p.getFileName().toString()).toList());
-        }
-    }
-
-    @Test
-    void saveCreatesMissingDirectories() {
-        file = dir.resolve("nested/deeper/state.txt");
-        newCalendar().reserve(5, 1, 10, 1);
-        assertTrue(Files.exists(file));
+        cal.reserve(1, 1, 10, 1);
+        jdbc.execute("alter table gtmn.slots add constraint simulate_failure check (room = 1)");
+        assertThrows(DataAccessException.class, () -> cal.reserve(2, 2, 11, 1));
+        assertNull(cal.whoHas(2, 11));
+        assertTrue(newCalendar().whoHas(1, 10).isUser(1));
+        cal.reset();
+        assertNull(newCalendar().whoHas(1, 10));
     }
 }
